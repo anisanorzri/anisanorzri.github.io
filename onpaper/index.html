@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>On Paper: turn what you did into a CV line and an interview answer</title>
+<meta name="description" content="Free. Write down something you did in your own words. On Paper turns it into a CV line and an interview answer, and saves it in your browser only.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath fill='%231b56b3' d='M5 2h13l6 6v18H5z'/%3E%3Cpath fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' d='M9.5 18.500c2-5 3.5-5 3.2-1.500s2 2.5 3.3-.5 1.8-.5 3.5 0'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* One hue, biro blue: full strength on small marks, pale tints on areas. The CV page is the product, so it is on screen from the start. */
+:root{
+  color-scheme:light;
+  --ground:#f3f6fa; --surface:#fff; --raised:#edf1f7; --border:#dfe5ed; --rule:#edf0f4; --control:#c3ccd8;
+  --text:#141b26; --muted:#566070;
+  --accent:#1b56b3; --accent-soft:#e6effb; --accent-ink:#143f85;
+  --positive:#247b50; --negative:#b3261e;
+  --font:"DM Sans",system-ui,sans-serif;
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--ground);color:var(--text);font:400 15px/1.5 var(--font);-webkit-font-smoothing:antialiased}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1{font-size:28px;font-weight:700;line-height:1.15;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:18px;font-weight:600;line-height:1.3;letter-spacing:-.01em}
+.muted{color:var(--muted)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+.bar{height:60px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 max(24px,calc((100vw - 1280px)/2));background:var(--surface);border-bottom:1px solid var(--border)}
+.brand{white-space:nowrap;display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;letter-spacing:-.02em}
+.brand svg{width:26px;height:26px}
+.bar p{color:var(--muted);font-size:14px}
+
+.work{max-width:1328px;margin:0 auto;padding:32px 24px 72px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.02fr);gap:32px;align-items:start}
+.intro{margin-top:8px;color:var(--muted);max-width:56ch}
+
+/* ---- form ---- */
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:24px;margin-top:20px}
+.field{margin-top:20px}
+.field:first-child{margin-top:0}
+.field>label,.field legend,.lab{display:block;font-weight:600;margin-bottom:8px}
+fieldset{border:0;min-width:0}
+.hint{color:var(--muted);font-size:14px;margin-top:6px}
+.in{width:100%;border:1px solid var(--control);border-radius:6px;background:#fff;padding:9px 12px;transition:border-color .15s}
+input.in,select.in{height:42px}
+textarea.in{display:block;resize:vertical;min-height:64px}
+.in:hover{border-color:#94a1b3}
+.in:focus{border-color:var(--accent);outline:2px solid var(--accent-soft);outline-offset:0}
+.in::placeholder{color:#6a7484}
+#note{font-size:18px;line-height:1.4}
+.tries{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font-size:14px}
+.link{border:0;background:none;color:var(--accent);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;padding:4px 0;text-align:left}
+.link:hover{color:var(--accent-ink);text-decoration-thickness:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{height:36px;padding:0 14px;border:1px solid var(--control);border-radius:6px;background:#fff;font-weight:500;transition:background-color .15s,border-color .15s,transform .12s}
+.chip:hover{background:var(--raised)}
+.chip:active,.btn:active{transform:scale(.98)}
+.chip[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-ink)}
+.join{display:grid;grid-template-columns:104px minmax(0,1fr);gap:8px}
+.follow{margin-top:12px}
+.line{background:var(--accent-soft);margin:24px -24px 0;padding:20px 24px}
+.line .top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.line textarea{font-size:17px;font-weight:500;line-height:1.4;overflow:hidden;resize:none}
+.checks{display:flex;flex-wrap:wrap;gap:4px 18px;list-style:none;margin-top:10px;font-size:14px;color:var(--muted)}
+.checks li{display:flex;align-items:center;gap:6px}
+.checks svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6}
+.checks svg path{opacity:0;stroke-width:2}
+.checks .on{color:var(--text)}
+.checks .on svg{color:var(--positive)}
+.checks .on svg path{opacity:1}
+details{border-top:1px solid var(--rule)}
+.panel>details{margin:0 -24px;padding:0 24px;border-top:0}
+summary{cursor:pointer;font-weight:600;padding:18px 0 4px;list-style-position:outside;margin-left:18px}
+.stem{display:grid;grid-template-columns:200px minmax(0,1fr);gap:12px;align-items:center;margin-top:10px}
+.stem label{font-weight:500}
+.act{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:22px}
+.btn{height:42px;padding:0 18px;border-radius:6px;border:1px solid var(--control);background:#fff;font-weight:600;transition:background-color .15s,transform .12s}
+.btn:hover{background:var(--raised)}
+.btn.main{background:var(--text);border-color:var(--text);color:#fff}
+.btn.main:hover{background:#2b3646}
+.err{color:var(--negative);font-size:14px}
+
+/* ---- the page ---- */
+.out{position:sticky;top:20px;min-width:0}
+.tools{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:38px;margin-bottom:14px}
+.tabs{display:flex;gap:4px}
+.tab{height:38px;padding:0 14px;border:0;border-radius:6px;background:none;font-weight:600;color:var(--muted)}
+.tab:hover{color:var(--text)}
+.tab[aria-selected=true]{background:#dde6f1;color:var(--text)}
+.tools .btn{height:38px;padding:0 14px}
+.right{display:flex;gap:8px}
+.sheet{background:#fff;border:1px solid var(--border);min-height:640px;padding:44px 48px;font-size:15px}
+.sheet .who{width:100%;border:0;border-bottom:1px solid transparent;font-size:26px;font-weight:700;letter-spacing:-.02em;padding:2px 0;background:none}
+.sheet .who:hover{border-color:var(--control)}
+.sheet .who:focus{outline:0;border-color:var(--accent)}
+.sheet .who::placeholder{color:#6a7484}
+.sheet h2{margin-top:22px;padding-bottom:6px;border-bottom:1px solid var(--text)}
+.role{margin-top:18px}
+.role h3{font-size:15px;font-weight:600}
+.role ul{list-style:none;margin-top:4px}
+.role li{position:relative;padding:5px 0 5px 18px}
+.role li::before{content:"";position:absolute;left:3px;top:14px;width:5px;height:5px;border-radius:50%;background:var(--text)}
+.role li.draft{background:var(--accent-soft);margin:2px -12px;padding:7px 12px 7px 30px;color:var(--accent-ink);font-weight:500}
+.role li.draft::before{left:15px;top:16px;background:var(--accent)}
+.role li.fresh{animation:land .7s var(--ease)}
+@keyframes land{from{background:var(--accent-soft);transform:translateY(-8px)}to{background:transparent;transform:none}}
+.ops{display:flex;gap:14px;font-size:13px}
+.ops .link{padding:2px 0}
+.eg{color:var(--muted)}
+.note{background:var(--raised);padding:10px 14px;margin-top:16px;font-size:14px;border-radius:6px}
+.qa{padding:22px 0;border-bottom:1px solid var(--rule)}
+.qa:first-of-type{padding-top:14px}
+.qa h3{font-size:17px;font-weight:600;line-height:1.35}
+.qa .meta{font-size:13px;color:var(--muted);margin-top:2px}
+.qa dl{margin-top:12px;display:grid;grid-template-columns:112px minmax(0,1fr);gap:8px 14px}
+.qa dt{color:var(--muted);font-size:14px;padding-top:1px}
+.qa.draft{background:var(--accent-soft);margin:14px -20px 0;padding:18px 20px;border:0}
+.qa .ops{margin-top:10px}
+.keep{display:flex;flex-wrap:wrap;gap:2px 18px;align-items:baseline;margin-top:12px;font-size:14px;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--text);color:#fff;padding:11px 16px;border-radius:6px;display:flex;gap:16px;max-width:calc(100vw - 32px);z-index:5}
+.toast button{border:0;background:none;color:#fff;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+
+@media(max-width:940px){
+  .work{grid-template-columns:minmax(0,1fr);padding:24px 16px 56px;gap:36px}
+  .bar{padding:0 16px;height:54px}
+  .out{position:static}
+  .sheet{min-height:0;padding:28px 24px}
+}
+@media(max-width:560px){
+  body{font-size:16px}
+  h1{font-size:24px}
+  .bar p{font-size:13px;text-align:right;line-height:1.25}
+  .panel{padding:18px 16px}
+  .line{margin:22px -16px 0;padding:18px 16px}
+  .panel>details{margin:0 -16px;padding:0 16px}
+  .chip,.btn,.tools .btn,.tab,input.in,select.in{height:44px}
+  .link{min-height:44px}
+  .ops .link{min-height:36px}
+  .stem{grid-template-columns:minmax(0,1fr);gap:6px;margin-top:16px}
+  .tools{flex-wrap:wrap}
+  .sheet{padding:24px 18px}
+  .qa dl{grid-template-columns:minmax(0,1fr);gap:0}
+  .qa dd{margin-bottom:10px}
+  .act .main{width:100%}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{
+  @page{margin:18mm}
+  body{background:#fff}
+  .bar,.make,.tools,.keep,.ops,.toast,.note,.draft,.draftonly{display:none!important}
+  .work{display:block;padding:0;max-width:none}
+  .out{position:static}
+  .sheet{border:0;padding:0;min-height:0}
+  .sheet .who:placeholder-shown{display:none}
+  .role li,.qa{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="brand">
+    <svg viewBox="0 0 28 28" aria-hidden="true"><path fill="#1b56b3" d="M5 2h13l6 6v18H5z"/><path fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" d="M9.5 18.500c2-5 3.5-5 3.2-1.500s2 2.5 3.3-.5 1.8-.5 3.5 0"/></svg>
+    On Paper
+  </div>
+  <p>Free, no sign-up. Saved in this browser only.</p>
+</header>
+
+<main class="work">
+  <section class="make" aria-labelledby="title">
+    <h1 id="title">What did you get done this week?</h1>
+    <p class="intro">Say it the way you would text a friend. You get a line for your CV and an answer for the interview.</p>
+
+    <form class="panel" id="form" autocomplete="off">
+      <div class="field">
+        <label for="note">What you did</label>
+        <textarea class="in" id="note" rows="2" maxlength="240" placeholder="ran our weekly society meetings"></textarea>
+        <div class="tries" id="tries"><span class="muted" style="padding:4px 0">Try one:</span></div>
+        <p class="hint" id="nudge" role="status" hidden></p>
+      </div>
+      <div class="field">
+        <label for="where">Where was this?</label>
+        <input class="in" id="where" list="places" maxlength="90" placeholder="President, Economics Society">
+        <datalist id="places"></datalist>
+      </div>
+      <fieldset class="field" id="verbs" hidden>
+        <legend>Which word is truest?</legend>
+        <div class="chips" id="verbChips"></div>
+        <p class="hint" id="shared" hidden>You said you helped, so these keep it shared. Interviewers do ask who did what.</p>
+      </fieldset>
+      <div class="field">
+        <label for="scale">How many, how much or how often?</label>
+        <div class="join">
+          <select class="in" id="scaleWord" aria-label="Joining word"><option>for</option><option>with</option><option>of</option><option>across</option><option>over</option><option>every</option></select>
+          <input class="in" id="scale" maxlength="80" placeholder="50 students" aria-describedby="scaleHint">
+        </div>
+        <p class="hint" id="scaleHint">An estimate is fine if you could explain it out loud. No number? Leave it empty.</p>
+      </div>
+      <fieldset class="field">
+        <legend>What changed because of it?</legend>
+        <div class="chips" id="outs"></div>
+        <div class="follow" id="follow" hidden>
+          <label class="lab" for="result" id="resultLab"></label>
+          <input class="in" id="result" maxlength="90">
+        </div>
+      </fieldset>
+
+      <div class="line">
+        <div class="top"><label class="lab" for="line">Your CV line</label><button type="button" class="link" id="rebuild" hidden>Undo my edits</button></div>
+        <textarea class="in" id="line" rows="2" maxlength="320" placeholder="It writes itself here as you type. You can edit it."></textarea>
+        <ul class="checks" id="checks">
+          <li data-c="verb"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M5 8.200l2.2 2.200L11 6"/></svg>Strong first word<span class="sr"></span></li>
+          <li data-c="number"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M5 8.200l2.2 2.200L11 6"/></svg>A number<span class="sr"></span></li>
+          <li data-c="result"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M5 8.200l2.2 2.200L11 6"/></svg>A result<span class="sr"></span></li>
+        </ul>
+        <p class="hint" id="long" hidden>This will run past two lines on a CV. Cut what the reader can guess.</p>
+      </div>
+
+      <details id="deep">
+        <summary>Finish the interview answer</summary>
+        <p class="hint">Complete any of these sentences while you still remember.</p>
+        <div class="stem"><label for="why">It needed doing because</label><input class="in" id="why" maxlength="200" placeholder="nobody came after week three"></div>
+        <div class="stem"><label for="hard">The tricky part was</label><input class="in" id="hard" maxlength="200" placeholder="finding speakers in exam season"></div>
+        <div class="stem"><label for="did">So I</label><input class="in" id="did" maxlength="240" placeholder="emailed ten alumni and asked for 20 minutes"></div>
+        <div class="stem"><label for="next">Next time I would</label><input class="in" id="next" maxlength="200" placeholder="book them a term ahead"></div>
+      </details>
+
+      <div class="act">
+        <button class="btn main" id="save">Add to my page</button>
+        <button type="button" class="btn" id="cancel" hidden>Cancel edit</button>
+        <span class="err" id="err" role="alert"></span>
+      </div>
+    </form>
+  </section>
+
+  <section class="out" aria-label="Your page">
+    <div class="tools">
+      <div class="tabs" role="tablist" aria-label="View">
+        <button class="tab" role="tab" id="tab-cv" aria-controls="sheet" aria-selected="true">CV lines</button>
+        <button class="tab" role="tab" id="tab-iv" aria-controls="sheet" aria-selected="false" tabindex="-1">Interview answers</button>
+      </div>
+      <div class="right" id="exports" hidden>
+        <button class="btn" id="copy">Copy all</button>
+        <button class="btn" id="print">Print or PDF</button>
+      </div>
+    </div>
+    <div class="sheet" id="sheet" role="tabpanel" aria-labelledby="tab-cv">
+      <label class="sr" for="who">Your name</label>
+      <input class="who" id="who" maxlength="60" placeholder="Your name" autocomplete="off">
+      <h2 id="sheetTitle">Experience</h2>
+      <div id="list"></div>
+    </div>
+    <div class="keep">
+      <span id="count"></span>
+      <button class="link" id="backup" hidden>Download a backup</button>
+      <button class="link" id="restore">Restore a backup</button>
+      <input type="file" id="file" accept="application/json,.json" hidden>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast" role="status" hidden><span></span><button hidden>Undo</button></div>
+
+<script src="engine.js"></script>
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const KEY = 'onpaper.v1', E = window.Engine;
+const FIELDS = ['note', 'where', 'scaleWord', 'scale', 'result', 'why', 'hard', 'did', 'next'];
+const blank = () => ({ note: '', where: '', verb: '', scaleWord: 'for', scale: '', outcome: '', result: '', why: '', hard: '', did: '', next: '', custom: false, line: '' });
+
+/* Shown until the first real line is added, and labelled as an example. */
+const EXAMPLE = [
+  { where: 'President, Economics Society', note: 'ran our weekly society meetings', scale: '50 students', outcome: 'better', result: 'attendance by 30%', why: 'nobody came after week three', hard: 'finding speakers in exam season', did: 'emailed ten alumni and asked for 20 minutes', next: 'book them a term ahead' },
+  { where: 'President, Economics Society', note: 'planned a careers night with alumni', scale: '60 students' },
+  { where: 'Barista, campus café', note: 'made a stock sheet for the weekly order', outcome: 'time', result: '3 hours a week', why: 'we kept running out of oat milk', hard: 'getting everyone to fill it in', did: 'taped a QR code to the fridge' },
+  { where: 'Barista, campus café', note: 'trained 4 new starters', scale: 'two weeks', scaleWord: 'over' }
+].map((x, i) => ({ ...blank(), ...x, id: 'eg' + i }));
+const TRIES = ['ran our weekly society meetings', 'helped plan a charity bake sale', 'made a spreadsheet for the café order'];
+
+let state = { name: '', wins: [], draft: blank() }, canStore = true;
+let view = 'cv', editing = null, kept = null, fresh = null, timer;
+
+const str = (v, n) => typeof v === 'string' ? v.slice(0, n) : '';
+function safeWin(w) {
+  if (!w || typeof w !== 'object') return null;
+  const o = blank();
+  for (const k in o) if (k !== 'custom') o[k] = str(w[k], 400);
+  o.custom = w.custom === true;
+  if (!o.scaleWord) o.scaleWord = 'for';
+  if (!Object.hasOwn(E.OUTCOMES, o.outcome)) o.outcome = '';
+  o.id = str(w.id, 40) || newId();
+  return o.note || o.line ? o : null;
+}
+function newId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function load() {
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY));
+    if (s) { state.name = str(s.name, 60); state.wins = (Array.isArray(s.wins) ? s.wins : []).map(safeWin).filter(Boolean); state.draft = { ...blank(), ...(safeWin(s.draft) || {}) }; }
+  } catch (e) { /* unreadable or blocked storage: start clean */ }
+}
+function store() {
+  // while editing a saved line, keep the draft that was there before
+  try { localStorage.setItem(KEY, JSON.stringify({ ...state, draft: editing ? kept : state.draft })); canStore = true; }
+  catch (e) { canStore = false; }
+}
+
+const lineOf = w => w.custom ? w.line.trim() : E.buildLine(w);
+const hasDraft = () => !!lineOf(state.draft);
+function el(tag, cls, text) { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+function button(text, cls, fn, label) { const b = el('button', cls, text); b.type = 'button'; if (label) b.setAttribute('aria-label', label); b.onclick = fn; return b; }
+
+/* ---------- the form ---------- */
+function fill() {
+  const d = state.draft;
+  FIELDS.forEach(k => $(k).value = d[k]);
+  $('deep').open = !!(d.why || d.hard || d.did || d.next);
+  $('save').textContent = editing ? 'Save changes' : 'Add to my page';
+  $('cancel').hidden = !editing;
+  $('err').textContent = '';
+  form();
+}
+function grow() { const t = $('line'); t.style.height = 'auto'; t.style.height = t.scrollHeight + 2 + 'px'; }
+function form() {
+  const d = state.draft, r = E.read(d.note);
+  $('tries').hidden = !!d.note;
+
+  const nudge = r.empty ? '' : r.job ? 'That says where you worked. What is one thing you did there?' : r.noVerb ? 'Pick the word that says what you did, or start your note with it.' : '';
+  $('nudge').textContent = nudge; $('nudge').hidden = !nudge;
+
+  const chosen = E.pickVerb(d, r), box = $('verbChips');
+  $('verbs').hidden = !r.verbs.length || d.custom;
+  $('shared').hidden = !r.shared;
+  const sig = r.verbs.join();
+  if (box.dataset.sig !== sig) {
+    box.dataset.sig = sig;
+    box.replaceChildren(...r.verbs.map(v => { const b = button(v, 'chip', () => { state.draft.verb = v; update(); }); b.dataset.v = v; return b; }));
+  }
+  [...box.children].forEach(b => b.setAttribute('aria-pressed', b.dataset.v === chosen));
+
+  [...$('outs').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.v === d.outcome));
+  const o = E.OUTCOMES[d.outcome];
+  $('follow').hidden = !o;
+  if (o) { $('resultLab').textContent = o.ask; $('result').placeholder = o.eg; }
+
+  const line = lineOf(d);
+  if (document.activeElement !== $('line') || !d.custom) $('line').value = d.custom ? d.line : line;
+  $('rebuild').hidden = !d.custom;
+  const c = E.check(line, d);
+  document.querySelectorAll('#checks li').forEach(li => { const on = !!line && c[li.dataset.c]; li.classList.toggle('on', on); li.lastElementChild.textContent = on ? ', done' : ', missing'; });
+  $('long').hidden = !c.long;
+  grow();
+}
+
+/* ---------- the page ---------- */
+function groups(wins) {
+  const m = new Map();
+  wins.forEach(w => { const k = w.where.trim(), id = k.toLowerCase(); if (!m.has(id)) m.set(id, { name: k, items: [] }); m.get(id).items.push(w); });
+  return [...m.values()];
+}
+function ops(w, copyText) {
+  const line = lineOf(w), d = el('div', 'ops');
+  if (copyText) d.append(button('Copy', 'link', () => copy(copyText, 'Copied.'), 'Copy: ' + line));
+  d.append(button('Edit', 'link', () => edit(w.id), 'Edit: ' + line), button('Delete', 'link', () => remove(w.id), 'Delete: ' + line));
+  return d;
+}
+function page() {
+  const mine = state.wins.length > 0, live = hasDraft();
+  const eg = !mine && !live;
+  let wins = eg ? EXAMPLE : state.wins.slice();
+  if (live) { const d = { ...state.draft, id: editing || 'draft', draft: true }; const i = wins.findIndex(w => w.id === editing); if (i >= 0) wins[i] = d; else wins.unshift(d); }
+
+  const out = [];
+  if (eg) out.push(el('p', 'note', 'This is an example, so you can see where it is going. It clears when you start typing.'));
+  if (view === 'cv') {
+    groups(wins).forEach(g => {
+      const s = el('section', 'role' + (eg ? ' eg' : '')), ul = el('ul');
+      if (g.items.every(w => w.draft)) s.classList.add('draftonly');
+      s.append(el('h3', '', g.name || 'Add where this was'));
+      g.items.forEach(w => {
+        const li = el('li', w.draft ? 'draft' : w.id === fresh ? 'fresh' : '', lineOf(w));
+        if (!w.draft && !eg) li.append(ops(w, lineOf(w)));
+        ul.append(li);
+      });
+      s.append(ul); out.push(s);
+    });
+  } else {
+    wins.forEach(w => {
+      const a = E.buildAnswer(w); if (!a) return;
+      const s = el('article', 'qa' + (w.draft ? ' draft' : '') + (eg ? ' eg' : ''));
+      s.append(el('h3', '', a.q), el('p', 'meta', a.parts.length < 4 ? 'About ' + a.seconds + ' seconds out loud. ' + missing(a) : 'About ' + a.seconds + ' seconds out loud'));
+      const dl = el('dl'); a.parts.forEach(p => dl.append(el('dt', '', p.k), el('dd', '', p.t))); s.append(dl);
+      if (!w.draft && !eg) s.append(ops(w, answerText(a)));
+      out.push(s);
+    });
+  }
+  $('list').replaceChildren(...out);
+  $('sheetTitle').textContent = view === 'cv' ? 'Experience' : 'If they ask';
+  $('exports').hidden = $('backup').hidden = !mine;
+  const n = state.wins.length;
+  $('count').textContent = !canStore ? 'This browser is blocking storage, so copy your lines before you close the page.' : n ? n + (n === 1 ? ' line' : ' lines') + ' saved in this browser.' : 'Nothing saved yet.';
+  $('places').replaceChildren(...groups(state.wins).filter(g => g.name).map(g => { const o = el('option'); o.value = g.name; return o; }));
+}
+function missing(a) {
+  const has = a.parts.map(p => p.k);
+  const m = [['The setup', 'the setup'], ['What changed', 'what changed'], ['What I learned', 'what you learned']].filter(x => !has.includes(x[0]) && !(x[0] === 'What changed' && a.told)).map(x => x[1]);
+  return m.length ? 'Still to add: ' + m.join(', ') + '.' : '';
+}
+const answerText = a => a.q + '\n' + a.parts.map(p => p.t).join(' ');
+function allText() {
+  if (view === 'iv') return state.wins.map(w => E.buildAnswer(w)).filter(Boolean).map(answerText).join('\n\n');
+  return groups(state.wins).map(g => (g.name ? g.name + '\n' : '') + g.items.map(w => '• ' + lineOf(w)).join('\n')).join('\n\n');
+}
+function update() { store(); form(); page(); }
+
+/* ---------- actions ---------- */
+function toast(text, undo) {
+  const t = $('toast'), b = t.querySelector('button');
+  t.querySelector('span').textContent = text; t.hidden = false; b.hidden = !undo;
+  b.onclick = () => { t.hidden = true; undo(); };
+  clearTimeout(timer); timer = setTimeout(() => t.hidden = true, undo ? 8000 : 2600);
+}
+async function copy(text, msg) {
+  try { await navigator.clipboard.writeText(text); toast(msg); }
+  catch (e) {
+    const t = el('textarea'); t.value = text; document.body.append(t); t.select();
+    const ok = document.execCommand('copy'); t.remove();
+    toast(ok ? msg : 'Your browser blocked copying. Select the text instead.');
+  }
+}
+function edit(id) {
+  const w = state.wins.find(x => x.id === id); if (!w) return;
+  if (!editing) kept = state.draft;
+  editing = id; state.draft = { ...w }; fill(); page();
+  $('note').focus(); $('title').scrollIntoView({ block: 'start' });
+}
+function stopEdit() { state.draft = kept || blank(); kept = editing = null; fill(); update(); }
+function remove(id) {
+  const i = state.wins.findIndex(x => x.id === id), w = state.wins[i]; if (!w) return;
+  if (editing === id) stopEdit();
+  state.wins.splice(i, 1); update();
+  toast('Line deleted.', () => { state.wins.splice(i, 0, w); update(); });
+}
+$('form').addEventListener('submit', e => {
+  e.preventDefault();
+  const line = lineOf(state.draft);
+  if (!line) { $('err').textContent = 'Write what you did first.'; $('note').focus(); return; }
+  const was = editing, w = { ...state.draft, line: state.draft.custom ? line : '', id: editing || newId() };
+  if (was) { const i = state.wins.findIndex(x => x.id === was); state.wins[i] = w; state.draft = kept || blank(); editing = kept = null; }
+  else { state.wins.unshift(w); state.draft = { ...blank(), where: w.where }; }
+  fresh = w.id; fill(); update(); fresh = null;
+  toast(was ? 'Changes saved.' : canStore ? 'Added to your page.' : 'Added, but this browser will not save it.');
+  if (!was) $('note').focus({ preventScroll: true });
+});
+$('cancel').onclick = stopEdit;
+FIELDS.forEach(k => $(k).addEventListener('input', e => {
+  state.draft[k] = k === 'note' ? e.target.value.replace(/\n/g, ' ') : e.target.value;
+  $('err').textContent = ''; update();
+}));
+$('line').addEventListener('input', e => {
+  state.draft.line = e.target.value.replace(/\n/g, ' ');
+  state.draft.custom = !!state.draft.line.trim();
+  update();
+});
+$('line').addEventListener('blur', form);
+$('rebuild').onclick = () => { state.draft.custom = false; state.draft.line = ''; update(); };
+['note', 'line'].forEach(k => $(k).addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); if (k === 'note') $('where').focus(); } }));
+$('who').addEventListener('input', e => { state.name = e.target.value; store(); });
+TRIES.forEach(t => $('tries').append(button(t, 'link', () => { state.draft.note = t; fill(); update(); $('where').focus({ preventScroll: true }); })));
+for (const k in E.OUTCOMES) {
+  const b = button(E.OUTCOMES[k].label, 'chip', () => { const off = state.draft.outcome === k; state.draft.outcome = off ? '' : k; state.draft.result = ''; $('result').value = ''; update(); if (!off) $('result').focus(); });
+  b.dataset.v = k; $('outs').append(b);
+}
+function show(v) {
+  view = v;
+  [['cv', 'tab-cv'], ['iv', 'tab-iv']].forEach(([k, id]) => { $(id).setAttribute('aria-selected', k === v); $(id).tabIndex = k === v ? 0 : -1; });
+  $('sheet').setAttribute('aria-labelledby', 'tab-' + v); page();
+}
+['cv', 'iv'].forEach(v => {
+  $('tab-' + v).onclick = () => show(v);
+  $('tab-' + v).onkeydown = e => { if (/^Arrow(Left|Right)$/.test(e.key)) { const o = v === 'cv' ? 'iv' : 'cv'; show(o); $('tab-' + o).focus(); } };
+});
+$('deep').addEventListener('toggle', e => { if (e.target.open && e.target.matches(':hover')) show('iv'); });
+$('copy').onclick = () => copy(allText(), view === 'cv' ? 'All CV lines copied.' : 'All answers copied.');
+$('print').onclick = () => window.print();
+$('backup').onclick = () => {
+  const a = el('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: 'onpaper', name: state.name, wins: state.wins }, null, 1)], { type: 'application/json' }));
+  a.download = 'on-paper-backup.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+$('restore').onclick = () => $('file').click();
+$('file').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const s = JSON.parse(await f.text());
+    if (s.app !== 'onpaper' || !Array.isArray(s.wins)) throw 0;
+    const have = new Set(state.wins.map(w => w.id)), add = s.wins.map(safeWin).filter(w => w && !have.has(w.id));
+    state.wins.push(...add); if (!state.name) { state.name = str(s.name, 60); $('who').value = state.name; }
+    update(); toast(add.length ? add.length + (add.length === 1 ? ' line' : ' lines') + ' restored.' : 'Everything in that backup is already here.');
+  } catch (err) { toast('That file is not an On Paper backup.'); }
+};
+load(); $('who').value = state.name; fill(); page();
+document.fonts && document.fonts.ready.then(grow); addEventListener('resize', grow);
+})();
+</script>
+</body>
+</html>
