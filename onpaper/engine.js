@@ -9,7 +9,7 @@
     launch:   { verbs: ['Launched', 'Set up', 'Introduced', 'Founded'], co: ['Co-founded', 'Helped launch'], q: 'Tell me about a time you took the initiative.' },
     build:    { verbs: ['Built', 'Created', 'Designed', 'Developed'], co: ['Co-created', 'Helped build'], q: 'Tell me about a time you took the initiative.' },
     write:    { verbs: ['Wrote', 'Drafted', 'Produced', 'Edited'], co: ['Co-wrote', 'Helped write'], q: 'Give me an example of your written communication.' },
-    teach:    { verbs: ['Trained', 'Taught', 'Mentored', 'Coached'], co: ['Co-taught', 'Helped train'], q: 'Tell me about a time you helped someone else improve.' },
+    teach:    { verbs: ['Trained', 'Taught', 'Mentored', 'Coached'], co: ['Helped train', 'Co-taught'], q: 'Tell me about a time you helped someone else improve.' },
     analyse:  { verbs: ['Analysed', 'Researched', 'Reviewed', 'Assessed'], co: ['Helped analyse', 'Helped research'], q: 'Tell me about a time you used information to make a decision.' },
     present:  { verbs: ['Presented', 'Pitched', 'Delivered'], co: ['Co-presented', 'Helped present'], q: 'Tell me about a time you had to persuade or explain.' },
     talk:     { verbs: ['Spoke with', 'Interviewed', 'Consulted', 'Advised'], co: ['Helped interview', 'Helped advise'], q: 'Tell me about a time you had to understand what someone needed.' },
