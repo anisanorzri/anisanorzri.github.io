@@ -213,12 +213,13 @@ summary{cursor:pointer;font-weight:600;min-height:44px;padding:10px 0}
           <div id="follow" hidden><label class="lab" for="result" id="resultLab"></label><input class="in" id="result" maxlength="90"></div>
         </div>
         <div class="q" data-s="hunt" hidden>
-          <h2 id="huntQ">Last one. What is the worst part of job hunting?</h2>
+          <h2 id="huntQ">First, what is the worst part of job hunting?</h2>
+          <p class="help">Pick the one that gets to you most. Then you are in.</p>
           <div class="chips" id="pains" role="group" aria-labelledby="huntQ"></div>
           <div id="more" hidden>
-            <label class="lab" for="story">What happened the last time it got to you?</label>
+            <label class="lab" for="story">What happened the last time it got to you? (optional)</label>
             <textarea class="in small" id="story" rows="3" maxlength="600" placeholder="Say it how you would say it to a friend"></textarea>
-            <label class="lab" for="stage">Where are you at?</label>
+            <label class="lab" for="stage">Where are you at? (optional)</label>
             <select class="in small" id="stage"><option value="">Choose one</option><option>Still studying</option><option>Graduated and looking</option><option>Working and want to move</option><option>Changing career</option><option>On a career break</option><option>Not looking right now</option></select>
           </div>
           <p class="promise">This answer goes to Anisa, without your name, to shape what she makes next. Your wins stay on your device. Please leave out names and contact details.</p>
@@ -331,7 +332,7 @@ const PROMPTS = [
 ];
 
 let state = { name: '', wins: [], draft: blank() }, canStore = true;
-let view = 'cv', editing = null, kept = null, timer, step = 'win', ask = 0, warned = '', fixing = false, pain = '';
+let view = 'cv', editing = null, kept = null, timer, step = 'win', ask = 0, warned = '', fixing = false, pain = '', answered = false;
 
 const str = (v, n) => typeof v === 'string' ? v.slice(0, n) : '';
 function safeWin(w) {
@@ -365,17 +366,19 @@ function button(text, cls, fn, label) { const b = el('button', cls, text); b.typ
 function screen(name) {
   $('top').hidden = name === 'robe'; $('robe').hidden = name !== 'robe';
   $('ask').hidden = name !== 'ask'; $('reveal').hidden = name !== 'reveal';
-  document.body.classList.toggle('deep', name !== 'ask' || step !== 'win' || fixing);
+  document.body.classList.toggle('deep', name !== 'ask' || !['win', 'hunt'].includes(step) || fixing);
   $('foot').hidden = name !== 'ask' || step !== 'win' || state.wins.length > 0;
   document.querySelector('.toRobe').hidden = !state.wins.length || !!editing;
   scrollTo(0, 0);
 }
-function asked() { try { return localStorage.getItem(HUNT) === 'answered'; } catch (e) { return false; } }
+function asked() { if (answered) return true; try { return localStorage.getItem(HUNT) === 'answered'; } catch (e) { return false; } }
+/* The job-hunt question is the way in: one tap, once per person. */
+const gated = () => !!(SHEET_URL || PREVIEW) && !asked();
+const start = focus => { fixing = false; go(gated() ? 'hunt' : 'win', focus); };
 function path() {
   const d = state.draft, r = E.read(d.note), p = ['win', 'place'];
   if (r.empty || (!d.custom && r.verbs.length > 1)) p.push('word');
   p.push('number', 'result');
-  if ((SHEET_URL || PREVIEW) && !asked() && !editing) p.push('hunt');
   return p;
 }
 function fill() { FIELDS.forEach(k => $(k).value = state.draft[k]); warned = ''; form(); }
@@ -395,9 +398,9 @@ function robe() { page(); screen('robe'); $('robeHead').focus({ preventScroll: t
 function form() {
   const d = state.draft, r = E.read(d.note), line = lineOf(d), c = E.check(line, d);
 
-  const p = path(), at = p.indexOf(step);
-  $('count').textContent = fixing ? 'Change this piece' : 'Question ' + (at + 1) + ' of ' + p.length;
-  $('prog').hidden = fixing;
+  const p = path(), at = p.indexOf(step), door = step === 'hunt';
+  $('count').textContent = door ? 'Before you start' : fixing ? 'Change this piece' : 'Question ' + (at + 1) + ' of ' + p.length;
+  $('prog').hidden = fixing || door;
   $('prog').replaceChildren(...p.map((_, i) => el('b', i <= at ? 'on' : '')));
 
   const chosen = E.pickVerb(d, r), box = $('verbChips'), verbs = d.custom ? [] : r.verbs, sig = verbs.join();
@@ -423,10 +426,10 @@ function form() {
   document.querySelectorAll('[data-fill]').forEach(x => x.setAttribute('fill', 'url(#pl' + plaidOf(d.where) + ')'));
 
   // the one button that moves things on says what it will do
-  const empty = { win: false, place: !d.where.trim(), word: false, number: !d.scale.trim(), result: !(o && d.result.trim()), hunt: !pain }[step];
+  const empty = { win: false, place: !d.where.trim(), word: false, number: !d.scale.trim(), result: !(o && d.result.trim()) }[step];
   const last = at === p.length - 1;
-  $('go').textContent = fixing ? 'Back to my match' : last ? (empty ? 'Skip and show my match' : 'Show my match') : empty ? 'Skip this one' : 'Next';
-  $('back').hidden = fixing || at === 0;
+  $('go').textContent = door ? 'Let me in' : fixing ? 'Back to my match' : last ? (empty ? 'Skip and show my match' : 'Show my match') : empty ? 'Skip this one' : 'Next';
+  $('back').hidden = fixing || door || at === 0;
 
   // the reveal
   if (document.activeElement !== $('line') || !d.custom) $('line').value = d.custom ? d.line : line;
@@ -455,7 +458,7 @@ function form() {
 
 /* ---------- the job-hunt answer ---------- */
 function send() {
-  if (!pain) return;
+  answered = true;
   const src = str(new URLSearchParams(location.search).get('src') || '', 40);
   const a = { id: newId(), pain, story: $('story').value.trim(), stage: $('stage').value, source: src };
   pain = ''; $('story').value = ''; $('stage').value = '';
@@ -567,6 +570,10 @@ function hangUp() {
 function nextPrompt() { ask = (ask + 1) % PROMPTS.length; $('prompt').textContent = PROMPTS[ask]; }
 $('ask').addEventListener('submit', e => {
   e.preventDefault();
+  if (step === 'hunt') {
+    if (!pain) { $('msg').textContent = 'As if. Pick one and you are in.'; return; }
+    send(); return go('win');
+  }
   if (step === 'win') {
     const d = state.draft, r = E.read(d.note);
     if (!lineOf(d)) { $('msg').textContent = 'As if. Tell me what you did first.'; $('note').focus(); return; }
@@ -575,7 +582,6 @@ $('ask').addEventListener('submit', e => {
   if (fixing) return reveal();
   const p = path(), next = p[p.indexOf(step) + 1];
   if (next) return go(next);
-  if (step === 'hunt') send();
   reveal();
 });
 $('back').onclick = () => { const p = path(); go(p[p.indexOf(step) - 1]); };
@@ -585,10 +591,10 @@ $('drop').onclick = () => {
   const old = state.draft; state.draft = blank(); fill(); update(); go('win');
   toast('Cleared.', () => { state.draft = old; fill(); update(); reveal(); });
 };
-$('add').onclick = () => { fixing = false; go('win'); };
+$('add').onclick = () => start();
 document.querySelector('.toRobe').onclick = robe;
 $('copyLine').onclick = () => copy(lineOf(state.draft), 'CV line copied.');
-PAINS.forEach(t => $('pains').append(button(t, 'key', () => { pain = pain === t ? '' : t; form(); if (pain) $('story').focus(); })));
+PAINS.forEach(t => $('pains').append(button(t, 'key', () => { pain = pain === t ? '' : t; form(); $('msg').textContent = ''; })));
 $('another').onclick = () => { nextPrompt(); $('note').focus({ preventScroll: true }); };
 $('prev').onclick = () => turn(-1); $('nextv').onclick = () => turn(1);
 [['#f8d31c', '#141214'], ['#ff9ccb', '#a3124f'], ['#9fd0f5', '#173f8a'], ['#ef4b3f', '#141214'], ['#a9dba0', '#14532d']].forEach(([b, s], i) => {
@@ -630,7 +636,7 @@ $('file').onchange = async e => {
     update(); if (state.wins.length) robe(); toast(add.length ? add.length + (add.length === 1 ? ' win' : ' wins') + ' restored.' : 'Everything in that backup is already here.');
   } catch (err) { toast('That file is not an On Paper backup.'); }
 };
-load(); $('who').value = state.name; $('prompt').textContent = PROMPTS[0]; fill(); page(); go('win', false);
+load(); $('who').value = state.name; $('prompt').textContent = PROMPTS[0]; fill(); page(); start(false);
 try { const u = JSON.parse(localStorage.getItem(HUNT + '.unsent')); if (u && SHEET_URL) post(u); } catch (e) { /* nothing waiting */ }
 document.fonts && document.fonts.ready.then(grow); addEventListener('resize', grow);
 })();

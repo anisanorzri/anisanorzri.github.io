@@ -4,7 +4,7 @@ A free page that turns a plain note ("ran our weekly society meetings") into a C
 
 Live at `https://anisanorzri.github.io/onpaper/` once this folder is on the `master` branch.
 
-One screen at a time: the questions (win, place, word, number, result), then one about job hunting, then the reveal, then the wardrobe of saved wins. The look is a 90s wardrobe computer, drawn in code with no film images, logo or characters.
+One screen at a time: one question about job hunting to get in, then the questions about the win (win, place, word, number, result), then the reveal, then the wardrobe of saved wins. The look is a 90s wardrobe computer, drawn in code with no film images, logo or characters.
 
 ## Collecting the job-hunt answers
 
@@ -17,7 +17,7 @@ The job-hunt question only appears once there is somewhere to send the answers. 
 
 The first answer creates two tabs: `answers` (when, worst part, in their words, where they are at, source) and `summary` (counts that update themselves).
 
-- Each person is asked once. They can skip it, and may be asked again on their next win.
+- Each person is asked once, before they can use the tool. Picking an answer is required; the story and where they are at are optional.
 - Add `?src=` to the link to see which post an answer came from, for example `/onpaper/?src=reel1`.
 - To see the question before the Sheet is set up, open the page with `#preview` on the end. Nothing is sent.
 - If you change the answer choices, change `PAINS` in both `index.html` and the script, then redeploy the script.
