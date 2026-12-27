@@ -373,7 +373,7 @@ function screen(name) {
   document.body.classList.toggle('door', name === 'ask' && step === 'hunt');
   document.body.classList.toggle('deep', name !== 'ask' || !['win', 'hunt'].includes(step) || fixing);
   $('foot').hidden = name !== 'ask' || step !== 'win' || state.wins.length > 0;
-  document.querySelector('.toRobe').hidden = !state.wins.length || !!editing;
+  document.querySelector('.toRobe').hidden = !state.wins.length || !!editing || (name === 'ask' && step === 'hunt');
   scrollTo(0, 0);
 }
 function asked() { if (answered || PREVIEW) return answered; try { return localStorage.getItem(HUNT) === 'answered'; } catch (e) { return false; } }
