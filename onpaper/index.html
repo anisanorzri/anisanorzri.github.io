@@ -82,6 +82,9 @@ textarea.in{display:block;resize:none}
 .rev .piece:nth-of-type(2){animation-delay:.25s}.rev .piece:nth-of-type(3){animation-delay:.5s}
 @keyframes drop{from{transform:translateX(70px);opacity:0}}
 
+/* the way in: the question has the window to itself */
+.door .sofar{display:none}.door #ask .cols{grid-template-columns:minmax(0,1fr)}.door .q{max-width:820px}
+
 /* the reveal */
 .verdict{border-bottom:3px solid var(--ink);background:#fff;padding:12px 32px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:2px 20px}
 .verdict h2{font:400 clamp(38px,5vw,58px)/1 var(--pixel);letter-spacing:0}
@@ -320,7 +323,8 @@ const FIELDS = ['note', 'where', 'scaleWord', 'scale', 'result', 'why', 'hard', 
 const blank = () => ({ note: '', where: '', verb: '', scaleWord: 'for', scale: '', outcome: '', result: '', why: '', hard: '', did: '', next: '', custom: false, line: '' });
 
 /* Job-hunt answers go to the Google Sheet behind this URL (setup in README.md).
-   While it is empty the question is not asked, unless the address ends in #preview. */
+   While it is empty an answer waits in the visitor's browser and is sent if they come back once it is set.
+   #preview on the end of the address asks every time and never sends. */
 const SHEET_URL = '';
 const PREVIEW = location.hash === '#preview';
 const HUNT = 'onpaper.hunt', PAINS = ['I never hear back', 'I do not know what I want', 'I cannot find roles that fit', 'My CV undersells me', 'Interviews trip me up', 'I do not know the right people', 'Staying motivated', 'Something else'];
@@ -366,14 +370,15 @@ function button(text, cls, fn, label) { const b = el('button', cls, text); b.typ
 function screen(name) {
   $('top').hidden = name === 'robe'; $('robe').hidden = name !== 'robe';
   $('ask').hidden = name !== 'ask'; $('reveal').hidden = name !== 'reveal';
+  document.body.classList.toggle('door', name === 'ask' && step === 'hunt');
   document.body.classList.toggle('deep', name !== 'ask' || !['win', 'hunt'].includes(step) || fixing);
   $('foot').hidden = name !== 'ask' || step !== 'win' || state.wins.length > 0;
   document.querySelector('.toRobe').hidden = !state.wins.length || !!editing;
   scrollTo(0, 0);
 }
-function asked() { if (answered) return true; try { return localStorage.getItem(HUNT) === 'answered'; } catch (e) { return false; } }
+function asked() { if (answered || PREVIEW) return answered; try { return localStorage.getItem(HUNT) === 'answered'; } catch (e) { return false; } }
 /* The job-hunt question is the way in: one tap, once per person. */
-const gated = () => !!(SHEET_URL || PREVIEW) && !asked();
+const gated = () => !asked();
 const start = focus => { fixing = false; go(gated() ? 'hunt' : 'win', focus); };
 function path() {
   const d = state.draft, r = E.read(d.note), p = ['win', 'place'];
@@ -462,9 +467,9 @@ function send() {
   const src = str(new URLSearchParams(location.search).get('src') || '', 40);
   const a = { id: newId(), pain, story: $('story').value.trim(), stage: $('stage').value, source: src };
   pain = ''; $('story').value = ''; $('stage').value = '';
-  if (!SHEET_URL) { toast('Preview only. That answer was not sent.'); return; }
+  if (PREVIEW) { toast('Preview only. That answer was not sent.'); return; }
   try { localStorage.setItem(HUNT, 'answered'); localStorage.setItem(HUNT + '.unsent', JSON.stringify(a)); } catch (e) { /* still try to send */ }
-  post(a);
+  if (SHEET_URL) post(a);
 }
 async function post(a) {
   try { await fetch(SHEET_URL, { method: 'POST', mode: 'no-cors', keepalive: true, body: new URLSearchParams(a) }); localStorage.removeItem(HUNT + '.unsent'); }
@@ -637,7 +642,7 @@ $('file').onchange = async e => {
   } catch (err) { toast('That file is not an On Paper backup.'); }
 };
 load(); $('who').value = state.name; $('prompt').textContent = PROMPTS[0]; fill(); page(); start(false);
-try { const u = JSON.parse(localStorage.getItem(HUNT + '.unsent')); if (u && SHEET_URL) post(u); } catch (e) { /* nothing waiting */ }
+try { const u = JSON.parse(localStorage.getItem(HUNT + '.unsent')); if (u && SHEET_URL && !PREVIEW) post(u); } catch (e) { /* nothing waiting */ }
 document.fonts && document.fonts.ready.then(grow); addEventListener('resize', grow);
 })();
 </script>

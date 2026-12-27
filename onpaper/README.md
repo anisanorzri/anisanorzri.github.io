@@ -8,7 +8,7 @@ One screen at a time: one question about job hunting to get in, then the questio
 
 ## Collecting the job-hunt answers
 
-The job-hunt question only appears once there is somewhere to send the answers. One-time setup, about 5 minutes:
+The job-hunt question is always the first screen. **Connect the Sheet before sharing the link:** until then an answer only waits in that visitor's own browser, and reaches you only if they come back after it is connected. One-time setup, about 5 minutes:
 
 1. Create a new Google Sheet, for example "On Paper answers". Do not reuse the Go Offscript sign-ups Sheet.
 2. **Extensions → Apps Script.** Delete what is there, paste in `google-sheet-script.gs` from this folder, save.
@@ -19,7 +19,7 @@ The first answer creates two tabs: `answers` (when, worst part, in their words, 
 
 - Each person is asked once, before they can use the tool. Picking an answer is required; the story and where they are at are optional.
 - Add `?src=` to the link to see which post an answer came from, for example `/onpaper/?src=reel1`.
-- To see the question before the Sheet is set up, open the page with `#preview` on the end. Nothing is sent.
+- To test the page, open it with `#preview` on the end. It asks every time and sends nothing.
 - If you change the answer choices, change `PAINS` in both `index.html` and the script, then redeploy the script.
 
 ## How it works
