@@ -325,7 +325,7 @@ const blank = () => ({ note: '', where: '', verb: '', scaleWord: 'for', scale: '
 /* Job-hunt answers go to the Google Sheet behind this URL (setup in README.md).
    While it is empty an answer waits in the visitor's browser and is sent if they come back once it is set.
    #preview on the end of the address asks every time and never sends. */
-const SHEET_URL = '';
+const SHEET_URL = 'https://script.google.com/macros/s/AKfycbyGyQgT6vEQTnWwwYzFOcJ9t0IOrxPQ813vncCCuVyucOIGWUjzBeWjcAfx7IqMjMzv/exec';
 const PREVIEW = location.hash === '#preview';
 const HUNT = 'onpaper.hunt', PAINS = ['I never hear back', 'I do not know what I want', 'I cannot find roles that fit', 'My CV undersells me', 'Interviews trip me up', 'I do not know the right people', 'Staying motivated', 'Something else'];
 const PROMPTS = [
